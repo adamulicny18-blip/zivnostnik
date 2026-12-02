@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c0d0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Živnostník">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Živnostník</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vecný, presný, ako palubná doska – peniaze bez omáčky
+   IDEA: riadiaci pult živnostníka – jeden veľký displej „na ruku", pod ním pásy kam ide každé euro
+   PICTURE: obrí readout + stohovaný pás rozdelenia príjmu + „1 €" rozpad
+   COLOUR and TYPE: oceľ #d5dbe0, čierna, biela, poplachová červená #e8251a; noc #16191c; Inter Tight + Inter
+   LAYOUT: vľavo ovládače v úzkych pásoch, vpravo dominantný displej; pod tým porovnanie, kalendár, nástroje */
+:root{color-scheme:light dark;
+--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0c0d0e,#eef1f3);
+--mute:light-dark(#4b545c,#9aa5ae);--line:light-dark(#b9c1c8,#2e343a);--red:#e8251a;--disp:#0c0d0e;--dink:#f4f6f7;
+--c1:#e8251a;--c2:#ff8a3d;--c3:#f5c84b;--c4:light-dark(#7c8791,#6b7680);--c5:#33c27f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Inter Tight",Inter,sans-serif}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 4px;text-wrap:balance;font-weight:700}
+h2{font-size:22px;margin:0 0 14px;font-weight:600}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px,env(safe-area-inset-right));padding-top:max(clamp(20px,3vw,40px),env(safe-area-inset-top))}
+.wrap{max-width:1240px;margin:0 auto}
+.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f label,.lab{font-size:14px;font-weight:600}
+.hint{font-size:13px;color:var(--mute)}
+input[type=number],select{font:16px Inter,sans-serif;width:100%;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1 1 auto;min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;padding:6px 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:36px;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+details.more>summary{cursor:pointer;font-weight:600;font-size:14px;min-height:36px;display:flex;align-items:center}
+.disp{background:var(--disp);color:var(--dink);border-radius:16px;padding:22px;position:relative;overflow:hidden}
+.disp .k{font-size:13px;color:#a8b2ba}
+.big{font:700 clamp(44px,8vw,84px)/1 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap;margin:6px 0 2px}
+.big small{font-size:.35em;font-weight:500;color:#a8b2ba;margin-left:6px}
+.led{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);margin-right:8px;animation:p 2.4s infinite}
+@keyframes p{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.led{animation:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:18px}
+.kpi{border-top:1px solid #2e343a;padding-top:8px}
+.kpi b{display:block;font:600 20px "Inter Tight",sans-serif;white-space:nowrap}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:20px 0 10px;background:#2e343a}
+.bar i{display:block;height:100%;transition:width .35s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#cfd6db}
+.leg span{white-space:nowrap}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.euro{margin-top:16px;font-size:14px;color:#cfd6db}
+.euro b{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
+.win{color:var(--c5);font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--red);color:#fff;margin-left:6px}
+.alert{border-left:4px solid var(--red);background:var(--bg);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px;margin:8px 0}
+.ok{border-left-color:var(--c5)}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:18px}
+.out{font:700 30px "Inter Tight",sans-serif;white-space:nowrap}
+.cal{display:grid;gap:0}
+.cal div{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
+.cal time{font-weight:700;white-space:nowrap}
+.cal .n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{font-size:13px;color:var(--mute);max-width:900px}
+.foot a{color:inherit}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.ctrl{order:2}}
+@media(max-width:600px){table{font-size:13px}.cal div{grid-template-columns:6em minmax(0,1fr)}.cal .n{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<h1>Koľko ti zostane zo živnosti</h1>
+<p class="sub">Daň, sociálne a zdravotné odvody podľa pravidiel na rok 2026 – zmeň čísla a všetko sa prepočíta hneď.</p>
+
+<div class="grid">
+<section class="card ctrl" aria-label="Vstupy">
+  <div class="f"><span class="lab">Zadávam príjem</span>
+    <div class="seg" id="per"><button data-v="y" aria-pressed="true">Ročne</button><button data-v="m" aria-pressed="false">Mesačne</button></div></div>
+  <div class="row2">
+    <div class="f"><label for="inc">Príjmy (tržby)</label><input id="inc" type="number" min="0" step="100" value="36000" inputmode="decimal"></div>
+    <div class="f"><label for="cost">Reálne náklady</label><input id="cost" type="number" min="0" step="100" value="6000" inputmode="decimal"></div>
+  </div>
+  <div class="f"><span class="lab">Výdavky do dane</span>
+    <div class="seg" id="meth"><button data-v="a" aria-pressed="true">Vyber lepšie</button><button data-v="p" aria-pressed="false">Paušál 60 %</button><button data-v="s" aria-pressed="false">Skutočné</button></div>
+    <span class="hint">Paušál = 60 % z príjmov, najviac 20 000 € ročne. Odvody sa odpočítajú navyše.</span></div>
+  <div class="f"><label for="soc">Sociálne odvody</label>
+    <select id="soc">
+      <option value="auto">Podľa zisku (ustálený stav)</option>
+      <option value="min">Minimálne</option>
+      <option value="micro">Mikroodvod (príjem 2 877 – 9 144 €)</option>
+      <option value="none">Neplatím (prázdniny / nízky príjem)</option>
+    </select></div>
+  <div class="f"><span class="lab">Odvody za rok</span>
+    <div class="seg" id="yr"><button data-v="2026" aria-pressed="true">2026</button><button data-v="2027" aria-pressed="false">2027</button></div></div>
+  <details class="more"><summary>Deti, III. pilier, súbeh</summary>
+    <div class="row2" style="margin-top:8px">
+      <div class="f"><label for="k1">Deti do 15 r.</label><input id="k1" type="number" min="0" max="10" value="0"></div>
+      <div class="f"><label for="k2">Deti 15–18 r.</label><input id="k2" type="number" min="0" max="10" value="0"></div>
+    </div>
+    <div class="f"><label for="p3">III. pilier – príspevok za rok</label><input id="p3" type="number" min="0" step="10" value="0"><span class="hint">Odpočítaš najviac 180 €.</span></div>
+    <label class="chk"><input type="checkbox" id="sub"> Som aj zamestnanec / dôchodca (bez min. zdravotného)</label>
+    <label class="chk"><input type="checkbox" id="ztp"> ZŤP – zdravotné 8 % namiesto 16 %</label>
+  </details>
+</section>
+
+<section aria-label="Výsledok">
+  <div class="disp">
+    <div class="k"><span class="led"></span>Na ruku mesačne · <span id="mlab">paušál</span></div>
+    <div class="big num" id="net">–</div>
+    <div class="k" id="netY"></div>
+    <div class="bar" id="bar" role="img" aria-label="Rozdelenie príjmu"></div>
+    <div class="leg" id="leg"></div>
+    <div class="euro" id="euro"></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div id="alerts" style="margin-top:12px"></div>
+</section>
+</div>
+
+<div class="g3">
+<section class="card"><h2>Paušál vs. skutočné výdavky</h2>
+  <table><thead><tr><th>Ročne</th><th class="n">Paušál</th><th class="n">Skutočné</th></tr></thead><tbody id="cmp"></tbody></table>
+  <p class="hint" id="cmpN" style="margin-top:10px"></p></section>
+
+<section class="card"><h2>Čo platíš a kedy</h2><div class="cal" id="cal"></div></section>
+
+<section class="card"><h2>Koľko musím fakturovať?</h2>
+  <div class="f"><label for="want">Chcem mať na ruku mesačne</label><input id="want" type="number" min="0" step="50" value="2000"></div>
+  <div class="hint">Pri tvojich nákladoch a nastaveniach potrebuješ príjmy:</div>
+  <div class="out num" id="need">–</div><div class="hint" id="needH"></div>
+  <div class="f" style="margin-top:14px"><label for="hrs">Fakturovateľných hodín mesačne</label><input id="hrs" type="number" min="1" value="140"></div>
+  <div class="hint">Minimálna hodinová sadzba</div><div class="out num" id="rate">–</div></section>
+
+<section class="card"><h2>DPH kalkulačka</h2>
+  <div class="row2">
+    <div class="f"><label for="dAmt">Suma</label><input id="dAmt" type="number" min="0" step="1" value="1000"></div>
+    <div class="f"><label for="dRate">Sadzba</label><select id="dRate"><option value="23">23 % základná</option><option value="19">19 % znížená</option><option value="5">5 % znížená</option></select></div>
+  </div>
+  <div class="seg" id="dDir"><button data-v="add" aria-pressed="true">Suma je bez DPH</button><button data-v="rem" aria-pressed="false">Suma je s DPH</button></div>
+  <table style="margin-top:12px"><tbody id="dOut"></tbody></table>
+  <p class="hint" style="margin-top:10px">Platiteľom DPH sa musíš stať po obrate 50 000 € za rok (od 1. januára ďalšieho roka); pri 62 500 € v priebehu roka hneď od nasledujúceho dňa.</p></section>
+</div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap foot">
+<p><b>Ako to počíta.</b> Základ dane = príjmy − výdavky − zaplatené odvody. Nezdaniteľná časť 5 966,73 € (pri základe nad 26 083,13 € sa kráti: 14 661,11 € − ⅓ základu). Ak príjmy nepresiahnu 100 000 €, sadzba je 15 %; inak 19 % / 25 % / 30 % / 35 % (hranice 43 983,32 €, 60 349,21 €, 75 010,32 €). Odvody: sociálne 33,15 %, zdravotné 16 % z vymeriavacieho základu (zisk ÷ 1,486 ÷ 12). Min. sociálne 303,11 € (2027: 322,21 €), mikroodvod 131,34 €, min. zdravotné 121,92 € (2027: 129,60 €). Daňový bonus 100 € / 50 € mesačne na dieťa, obmedzený percentom zo základu dane. Hodnoty pre mikroodvod 2027 sú dopočítané zo zákonného vzorca.</p>
+<p>„Ustálený stav" predpokladá, že odvody platíš z rovnakého zisku ako vlani. V skutočnosti sa odvody počítajú z daňového priznania za predchádzajúci rok, takže prvé roky podnikania sa líšia. Je to orientačná kalkulačka, nie daňové poradenstvo – pri hraničných prípadoch sa spýtaj účtovníčky. Zdroje: <a href="https://podpora.financnasprava.sk/">Finančná správa</a>, <a href="https://www.socpoist.sk/">Sociálna poisťovňa</a>, podnikajte.sk.</p>
+</div></div>
+
+<script>
+{
+const Y={2026:{minS:914.40,maxS:16764,micro:396.24,minH:762,lowA:2876.90,lowB:9144},
+         2027:{minS:972,maxS:17820,micro:421.20,minH:810,lowA:2983.37,lowB:9720}};
+const T={nc:5966.73,ncLim:26083.13,ncK:14661.11,br:[43983.32,60349.21,75010.32],rt:[.19,.25,.30,.35],minInc:2983.37,lim15:100000};
+const KP=[0,.29,.36,.43,.50,.57,.64];
+const S={per:'y',meth:'a',yr:'2026',dDir:'add'};
+const $=id=>document.getElementById(id);
+const eur=new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const eur2=new Intl.NumberFormat('sk-SK',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+const ids=['inc','cost','soc','k1','k2','p3','sub','ztp','want','hrs','dAmt','dRate'];
+const val=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.tagName==='SELECT'?e.value:Math.max(0,parseFloat(e.value)||0)};
+
+function core(P,C,meth,o){
+  const y=Y[o.yr];
+  const V=meth==='p'?Math.min(P*.6,20000):C;
+  const czd=Math.max(0,P-V);
+  const vz=czd/1.486/12;
+  let soc=0;
+  const mode=o.soc==='auto'?(P<=y.lowA?'none':P<=y.lowB?'micro':'full'):o.soc;
+  if(mode==='full')soc=Math.min(Math.max(vz,y.minS),y.maxS)*.3315;
+  else if(mode==='min')soc=y.minS*.3315;
+  else if(mode==='micro')soc=y.micro*.3315;
+  const hb=o.sub?vz:Math.max(vz,y.minH);
+  const hea=hb*(o.ztp?.08:.16);
+  const ins=(soc+hea)*12;
+  const zd=Math.max(0,czd-ins);
+  let nc=zd<=T.ncLim?T.nc:Math.max(0,T.ncK-zd/3);nc=Math.min(nc,zd);
+  const p3=Math.min(180,o.p3,Math.max(0,zd-nc));
+  const tb=Math.max(0,zd-nc-p3);
+  let tax=0;
+  if(P<=T.lim15)tax=tb*.15;
+  else{let prev=0;T.rt.forEach((r,i)=>{const top=T.br[i]??Infinity;if(tb>prev){tax+=(Math.min(tb,top)-prev)*r}prev=top})}
+  if(tax<=17||P<=T.minInc)tax=0;
+  const kids=o.k1+o.k2;
+  const bonusFull=(o.k1*100+o.k2*50)*12;
+  const bonus=kids?Math.min(bonusFull,zd*KP[Math.min(kids,6)]):0;
+  const taxF=tax-bonus;
+  const net=P-C-ins-taxF;
+  return{P,C,V,czd,vz,soc,hea,ins,zd,nc,tb,tax,bonus,bonusFull,taxF,net,meth,mode,rate:P<=T.lim15?'15 %':'19–35 %'};
+}
+function best(P,C,o){
+  const a=core(P,C,'p',o),b=core(P,C,'s',o);
+  if(S.meth==='p')return{r:a,a,b};if(S.meth==='s')return{r:b,a,b};
+  return{r:a.net>=b.net?a:b,a,b};
+}
+function opts(){return{yr:S.yr,soc:val('soc'),k1:val('k1'),k2:val('k2'),p3:val('p3'),sub:val('sub'),ztp:val('ztp')}}
+
+function render(){
+  const k=S.per==='m'?12:1;
+  const P=val('inc')*k,C=val('cost')*k,o=opts();
+  const {r,a,b}=best(P,C,o);
+  $('mlab').textContent=r.meth==='p'?'paušálne výdavky':'skutočné výdavky';
+  $('net').innerHTML=eur.format(r.net/12)+'<small>/ mes.</small>';
+  $('netY').textContent='Ročne '+eur.format(r.net)+' z príjmov '+eur.format(P);
+  const parts=[['Na ruku',Math.max(0,r.net),'--c5'],['Náklady',C,'--c4'],['Sociálne',r.soc*12,'--c1'],['Zdravotné',r.hea*12,'--c2'],['Daň',Math.max(0,r.taxF),'--c3']];
+  const sum=parts.reduce((s,p)=>s+p[1],0)||1;
+  $('bar').innerHTML=parts.map(p=>`<i style="width:${p[1]/sum*100}%;background:var(${p[2]})" title="${p[0]}"></i>`).join('');
+  $('leg').innerHTML=parts.map(p=>`<span style="--c:var(${p[2]})">${p[0]} ${eur.format(p[1])}</span>`).join('');
+  if(P>0){const st=(r.ins+Math.max(0,r.taxF))/P;$('euro').innerHTML=`Z každého zarobeného eura ide štátu <b>${Math.round(st*100)} centov</b> (odvody + daň).`}else $('euro').textContent='';
+  const kp=[['Sociálne / mes.',eur2.format(r.soc)],['Zdravotné / mes.',eur2.format(r.hea)],['Daň za rok',eur.format(r.taxF)],['Sadzba dane',r.rate],['Základ dane',eur.format(r.zd)]];
+  if(r.bonus)kp.push(['Daňový bonus',eur.format(r.bonus)]);
+  $('kpis').innerHTML=kp.map(x=>`<div class="kpi"><span class="k">${x[0]}</span><b>${x[1]}</b></div>`).join('');
+  const al=[];
+  if(P>=62500)al.push('Obrat nad 62 500 € – registrácia na DPH hneď od nasledujúceho dňa.');
+  else if(P>=50000)al.push('Obrat nad 50 000 € – od 1. januára budúceho roka si platiteľ DPH.');
+  else if(P>=42000)al.push(`K hranici DPH 50 000 € ti chýba ${eur.format(50000-P)}.`);
+  if(P>T.lim15)al.push('Príjmy nad 100 000 € – nemáš nárok na 15 % sadzbu, platí progresívna 19–35 %.');
+  else if(P>90000)al.push(`Pozor, do straty 15 % sadzby (100 000 €) ti chýba ${eur.format(T.lim15-P)}.`);
+  if(r.taxF>16600)al.push('Daň nad 16 600 € – budúci rok platíš mesačné preddavky na daň ('+eur.format(r.taxF/12)+').');
+  else if(r.taxF>5000)al.push('Daň nad 5 000 € – budúci rok platíš štvrťročné preddavky na daň ('+eur.format(r.taxF/4)+').');
+  if(r.bonus&&r.bonus<r.bonusFull)al.push('Daňový bonus je obmedzený výškou základu dane – dostaneš '+eur.format(r.bonus)+' z '+eur.format(r.bonusFull)+'.');
+  if(r.taxF<0)al.push('Bonus prevyšuje daň – rozdiel '+eur.format(-r.taxF)+' ti štát vyplatí.');
+  if(o.soc==='auto'&&r.mode!=='full')al.push(r.mode==='none'?'Pri takomto príjme za rok nevzniká povinné sociálne poistenie.':'Pri takomto príjme platíš mikroodvod '+eur2.format(r.soc)+' mesačne.');
+  if(o.soc==='auto'&&r.mode==='full'&&r.vz*1>Y[S.yr].maxS)al.push('Narazil si na strop sociálnych odvodov – vyššie už nerastú.');
+  $('alerts').innerHTML=al.map(t=>`<div class="alert">${t}</div>`).join('')||'<div class="alert ok">Bez upozornení – DPH, 15 % sadzba aj preddavky v pohode.</div>';
+  const row=(l,x,y,f=eur.format,cls='')=>`<tr class="${cls}"><td>${l}</td><td class="n">${f(x)}</td><td class="n">${f(y)}</td></tr>`;
+  $('cmp').innerHTML=row('Výdavky do dane',a.V,b.V)+row('Odvody',a.ins,b.ins)+row('Základ dane',a.zd,b.zd)+row('Daň po bonuse',a.taxF,b.taxF)+row('Na ruku',a.net,b.net,eur.format,'tot');
+  const d=a.net-b.net;
+  $('cmpN').innerHTML=Math.abs(d)<1?'Obe možnosti vychádzajú rovnako.':`<span class="win">${d>0?'Paušál':'Skutočné výdavky'}</span> ti ušetrí ${eur.format(Math.abs(d))} ročne. Paušál sa oplatí, kým sú tvoje reálne náklady pod ${eur.format(Math.min(P*.6,20000))}.`;
+  const cal=[['do 8. dňa','Sociálne odvody za minulý mesiac',r.soc],['do 8. dňa','Zdravotné preddavky za minulý mesiac',r.hea],['31. marec','Daňové priznanie typ B a doplatok dane',Math.max(0,r.taxF)],['30. jún','Jún/júl – nová výška sociálnych odvodov podľa priznania',null],['po zúčtovaní','Ročné zúčtovanie zdravotného – nedoplatok alebo preplatok',null]];
+  if(r.taxF>16600)cal.splice(2,0,['do konca mes.','Mesačný preddavok na daň',r.taxF/12]);
+  else if(r.taxF>5000)cal.splice(2,0,['koniec štvrťroka','Štvrťročný preddavok na daň',r.taxF/4]);
+  $('cal').innerHTML=cal.map(c=>`<div><time>${c[0]}</time><span>${c[1]}</span><span class="n">${c[2]==null?'':eur2.format(c[2])}</span></div>`).join('');
+  const W=val('want')*12;
+  let lo=0,hi=2e6;
+  if(best(hi,C,o).r.net<W){$('need').textContent='–'}else{
+    for(let i=0;i<60;i++){const m=(lo+hi)/2;best(m,C,o).r.net>=W?hi=m:lo=m}
+    $('need').textContent=eur.format(hi)+' / rok';
+    $('needH').textContent=eur.format(hi/12)+' mesačne · bez DPH';
+    $('rate').textContent=eur2.format(hi/12/Math.max(1,val('hrs')))+' / hod.';
+  }
+  const A=val('dAmt'),R=+val('dRate')/100;
+  const base=S.dDir==='add'?A:A/(1+R),vat=base*R;
+  $('dOut').innerHTML=`<tr><td>Bez DPH</td><td class="n">${eur2.format(base)}</td></tr><tr><td>DPH ${R*100} %</td><td class="n">${eur2.format(vat)}</td></tr><tr class="tot"><td>S DPH</td><td class="n">${eur2.format(base+vat)}</td></tr>`;
+  try{localStorage.setItem('szco',JSON.stringify({S,v:Object.fromEntries(ids.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]))}))}catch(e){}
+}
+function seg(id){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(id==='per'&&S.per!==b.dataset.v){const f=b.dataset.v==='m'?1/12:12;['inc','cost'].forEach(i=>$(i).value=Math.round(val(i)*f))}
+  S[id]=b.dataset.v;sync();render()})}
+function sync(){['per','meth','yr','dDir'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[id])))}
+try{const s=JSON.parse(localStorage.getItem('szco')||'null');if(s){Object.assign(S,s.S);for(const[i,v]of Object.entries(s.v)){const e=$(i);if(!e)continue;e.type==='checkbox'?e.checked=v:e.value=v}}}catch(e){}
+['per','meth','yr','dDir'].forEach(seg);
+ids.forEach(i=>$(i).addEventListener('input',render));
+sync();render();
+}
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
